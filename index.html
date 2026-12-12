@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<!-- Solo se ejecuta código del propio sitio (cada archivo verificado con su
+     huella SHA-256); no se cargan fuentes, scripts ni estilos de otros
+     servidores. Lo único externo son los mosaicos del mapa de OpenStreetMap.
+     style-src lleva 'unsafe-inline' porque las gráficas y los mapas ponen
+     estilos en línea (colores y posiciones); los scripts en línea siguen
+     prohibidos. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'none'; media-src 'none'; frame-src 'none'">
+<meta name="referrer" content="strict-origin">
+<meta name="theme-color" content="#F40000">
+<title>Reporte ICE · Tablero ICE VDM</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=a783710282" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=">
+<link rel="stylesheet" href="css/ice.css?v=e7ba44ef0d" integrity="sha256-57pE7w2KfQu5HOfONgpcgO48xzZSKlBTvlXhR9SoOcU=">
+</head>
+<body class="modo-intro">
+
+<!-- ── Portada: título y la opción ICE sobre el iris (js/iris.js) ─────── -->
+<section id="intro" class="inicio" aria-labelledby="inicioTitulo">
+  <div class="inicio-panel inicio-blanco">
+    <div class="inicio-contenido">
+      <p class="inicio-kicker">Tablero ICE · Valle de México</p>
+      <h1 class="inicio-titulo" id="inicioTitulo">Reportes<br>de avance.</h1>
+      <span class="inicio-raya" aria-hidden="true"></span>
+      <p class="inicio-texto">Elige el reporte que quieres consultar. Los datos van cifrados: cada unidad operativa entra con su contraseña.</p>
+      <p class="inicio-corte" id="introPie" role="status"></p>
+    </div>
+    <p class="inicio-pie"><span>Tablero ICE · VDM</span></p>
+  </div>
+  <div class="inicio-panel inicio-rojo">
+    <span class="inicio-folio" aria-hidden="true">01</span>
+    <nav class="inicio-opciones" aria-label="Reportes">
+      <a class="inicio-opcion" id="btnIce" href="#acceso">
+        <span class="io-titulo">ICE</span>
+        <span class="io-texto">Calificación ICE del mes, estimación de cierre, prioridades, mapa, rutas y ÉPICA de brigadistas</span>
+        <span class="io-flecha" aria-hidden="true">→</span>
+      </a>
+    </nav>
+    <p class="inicio-pie"><span>Uso interno</span></p>
+  </div>
+</section>
+
+<!-- ── Acceso: usuario + contraseña ───────────────────────────────────── -->
+<section id="iceAcceso" class="ice-acceso" aria-labelledby="iceAccesoTitulo" hidden>
+  <div class="ia-panel ia-blanco">
+    <a class="ia-volver" id="iceVolver" href="./">← Inicio</a>
+    <div class="ia-contenido">
+      <p class="ia-kicker">Tablero ICE · Valle de México</p>
+      <h1 class="ia-titulo" id="iceAccesoTitulo">Reporte<br>ICE.</h1>
+      <span class="ia-raya" aria-hidden="true"></span>
+      <p class="ia-texto">Calificación ICE oficial del mes, estimación de cierre, clientes prioritarios en el mapa y en las rutas de hoy y de mañana.</p>
+      <p class="ia-estado-datos" id="iceDatos" role="status"></p>
+    </div>
+    <p class="ia-pie"><span>Tablero ICE · VDM</span></p>
+  </div>
+  <div class="ia-panel ia-rojo">
+    <span class="ia-folio" aria-hidden="true">02</span>
+    <form class="ia-form" id="iceForm" autocomplete="on" novalidate>
+      <p class="ia-form-kicker">Acceso</p>
+      <label class="ia-etiqueta" for="iceUsuario">Usuario</label>
+      <input class="ia-input" id="iceUsuario" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Tu unidad, p. ej. Tlalpan" required>
+      <label class="ia-etiqueta" for="icePass">Contraseña</label>
+      <input class="ia-input" id="icePass" name="password" type="password" autocomplete="current-password" spellcheck="false" placeholder="xxxx-xxxx-xxxx" required>
+      <p class="ia-estado" id="iceEstado" role="status" aria-live="polite"></p>
+      <button class="ia-boton" id="iceEntrar" type="submit" disabled>Entrar <span aria-hidden="true">→</span></button>
+      <p class="ia-ayuda">El usuario es el nombre de tu unidad operativa (por ejemplo <b>Viga-Iztacalco</b>; acentos, guiones y mayúsculas no importan). Si no tienes contraseña, pídela a tu líder. Los datos viajan cifrados con AES-256 y solo se abren en este navegador.</p>
+    </form>
+    <p class="ia-pie"><span>Uso interno</span></p>
+  </div>
+</section>
+
+<!-- ── Reporte (se llena al descifrar) ────────────────────────────────── -->
+<main id="iceVista" class="ice-vista" hidden></main>
+
+<div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+<noscript><p>Esta página necesita JavaScript.</p></noscript>
+
+<script src="vendor/leaflet/leaflet.js?v=db49d009c8" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="></script>
+<script src="js/cripto.js?v=690f7c8955" integrity="sha256-aQ98iVVGyoQohqBETnUTP9nGM0Fsoe7OHSCtr8uKr6k="></script>
+<script src="js/graficas.js?v=152d5e208e" integrity="sha256-FS1eII5W1yQrjJRn4+ToPOHKw3pxVWATA1RSH2azn8c="></script>
+<script src="js/archivos.js?v=3e59841f4a" integrity="sha256-PlmEH0qEq89TvSI5qrPcS5oUFaBnsgBlUnUFlE1rS/I="></script>
+<script src="js/iris.js?v=f4d817cc26" integrity="sha256-9NgXzCZaeYlFatT07nwqIphAE71gfrbt+htCWExUIVw="></script>
+<script src="js/portada.js?v=9254521c04" integrity="sha256-klRSHAQRKlqJSvwF2C90Oit1TRu/e27gipjh0a3Ip90="></script>
+<script src="js/pdf.js?v=34e6f15087" integrity="sha256-NObxUIeO+R67NTIHeeG6+F9QyWv0XJF8e+F5LwPD4ZQ="></script>
+<script src="js/qr.js?v=b4f91425e9" integrity="sha256-tPkUJeldx55+15Z6F+mjS9yjb41KpgHVIOgv3uQDxyg="></script>
+<script src="js/ice-checklist.js?v=f8ddd0e51f" integrity="sha256-+N3Q5R94tpZmfnXXQ8jl7OmOS/EgnvgFHvQ6vxGm65A="></script>
+<script src="js/tablas-png.js?v=a9f79d1848" integrity="sha256-qfedGEhuGCtcH8QAavt2+1VDHtd+H2Tef+pdDiNB5yo="></script>
+<script src="js/ice-epicas.js?v=15c5526a51" integrity="sha256-FcVSalF8IMkQfEeR2kPaSB4THjsuX4gtJRwtKWUY/7Y="></script>
+<script src="js/ice.js?v=a402fd5806" integrity="sha256-pAL9WAa+lCyS25bmrVEvjDAlrtjGeu6cAKx6jKyxLfs="></script>
+<script src="js/ice-extra.js?v=675451a62d" integrity="sha256-Z1RRpi3OqxtxDDMNBaWdVtrMG3R8VMItdq611vxA/AA="></script>
+<script src="js/ice-admin.js?v=51c2b93eaa" integrity="sha256-UcK5PqoYl3r4cSUvXQj+LkmljwEsHsNuzfjJktPHsAY="></script>
+</body>
+</html>
